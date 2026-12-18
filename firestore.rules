@@ -1,0 +1,42 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // SUYUNDUR shop: profile - only the user themself
+    match /users/{uid} {
+      allow read, create, update: if request.auth != null && request.auth.uid == uid;
+      allow delete: if false;
+    }
+
+    // SUYUNDUR shop: orders
+    match /orders/{orderId} {
+      allow create: if request.auth != null
+                    && request.auth.token.email_verified == true
+                    && request.resource.data.uid == request.auth.uid;
+      allow read: if request.auth != null && resource.data.uid == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    // Online book: everyone reads, only the author (ownerUid) writes
+    function isBookOwner(bookId) {
+      return request.auth != null
+        && get(/databases/$(database)/documents/books/$(bookId)).data.ownerUid == request.auth.uid;
+    }
+    match /books/{bookId} {
+      allow read: if true;
+      // first verified user claims authorship; afterwards nobody else can
+      allow create: if request.auth != null
+                    && request.auth.token.email_verified == true
+                    && request.resource.data.ownerUid == request.auth.uid;
+      allow update: if request.auth != null
+                    && resource.data.ownerUid == request.auth.uid
+                    && request.resource.data.ownerUid == resource.data.ownerUid;
+      allow delete: if false;
+
+      match /chapters/{chapterId} {
+        allow read: if resource.data.published == true || isBookOwner(bookId);
+        allow create, update, delete: if isBookOwner(bookId);
+      }
+    }
+  }
+}
