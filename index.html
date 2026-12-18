@@ -61,7 +61,7 @@ input,textarea{font:inherit;color:inherit}
 .kick::before{content:"";width:34px;height:1px;background:var(--gold)}
 .ctitle{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:clamp(44px,6.2vw,96px);line-height:.95;margin:18px 0 14px;letter-spacing:-.01em}
 .cauthor{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:clamp(20px,2vw,28px);color:#cfc7b6}
-.cded{margin-top:26px;padding-left:18px;border-left:2px solid #f2c23055;color:#a9a294;font-family:Literata,serif;font-style:italic;font-size:15px;line-height:1.7;max-width:460px;white-space:pre-line}
+.cded{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden;margin-top:26px;padding-left:18px;border-left:2px solid #f2c23055;color:#a9a294;font-family:Literata,serif;font-style:italic;font-size:15px;line-height:1.7;max-width:460px;white-space:pre-line}
 .cstats{display:flex;gap:28px;margin:30px 0;color:var(--mut);font-size:13px}
 .cstats b{display:block;color:var(--ui);font-size:22px;font-family:"Cormorant Garamond",serif;font-weight:700}
 .cbtns{display:flex;flex-wrap:wrap;gap:12px}
@@ -110,7 +110,9 @@ input,textarea{font:inherit;color:inherit}
 .flow hr::before{content:"✻   ✻   ✻";color:#9c8b6c;letter-spacing:.3em;font-size:.8em;white-space:pre}
 .flow ul,.flow ol{margin:.4em 0 .4em 1.6em;text-align:left}
 .flow b,.flow strong{font-weight:600}
-.tp,.ded{height:calc(var(--H) - 2px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;break-after:column}
+.tp{height:calc(var(--H) - 2px);}
+.ded{min-height:calc(var(--H) - 2px);}
+.tp,.ded{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;break-after:column}
 .tp-a{font-family:"Cormorant Garamond",serif;font-size:1.15em;letter-spacing:.3em;text-transform:uppercase;color:#6d6252}
 .tp-t{font-family:"Cormorant Garamond",serif;font-weight:700;font-size:2.7em;line-height:1;margin:.5em 0 .4em;hyphens:none}
 .tp-y{margin-top:auto;font-size:.8em;letter-spacing:.2em;color:#8b7e68}
@@ -243,7 +245,9 @@ input,textarea{font:inherit;color:inherit}
 
 @media (max-width:860px){
   body{overflow:auto}
-  body{--ov:linear-gradient(rgba(11,11,10,.5),rgba(11,11,10,.82) 45%,rgba(11,11,10,.9))}
+  body{--ov:linear-gradient(rgba(11,11,10,.62),rgba(11,11,10,.9) 42%,rgba(11,11,10,.94))}
+  .cinfo{background:rgba(11,11,10,.55);border-radius:18px;padding:20px 16px;backdrop-filter:blur(3px)}
+  .cded{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;font-size:14.5px}
   #vCover{grid-template-columns:1fr;text-align:center;gap:34px;padding:84px 22px 50px}
   .b3{width:min(230px,58vw)}
   .cinfo{margin:0 auto}
@@ -261,6 +265,8 @@ input,textarea{font:inherit;color:inherit}
   #chBody{font-size:17px}
   .bar{gap:8px}
   #pgLbl{min-width:64px}
+  .flow{text-align:left;hyphens:manual}
+  .bar{gap:6px;padding:0 10px 6px}.prog{min-width:0;gap:8px}.prog input{min-width:0;width:100%}#pgLbl{min-width:52px}
 }
 </style>
 </head>
@@ -365,7 +371,7 @@ input,textarea{font:inherit;color:inherit}
     </div>
     <label class="fld"><span>Китептин аты</span><input id="bkTitle" maxlength="120"></label>
     <label class="fld"><span>Автор</span><input id="bkAuthor" maxlength="120"></label>
-    <label class="fld"><span>Арноо / эпиграф (милдеттүү эмес)</span><textarea id="bkDed" rows="3" maxlength="600"></textarea></label>
+    <label class="fld"><span>Арноо / эпиграф (милдеттүү эмес)</span><textarea id="bkDed" rows="3" maxlength="3000"></textarea></label>
     <div class="ed-h">Бөлүмдөр <button class="sbtn" id="addCh">+ Жаңы бөлүм</button></div>
     <ol id="chList"></ol>
   </aside>
@@ -518,9 +524,9 @@ function layout() {
   if (spread) { ph = Math.min(availH, 920); pw = Math.min(ph * 0.69, (availW - 24) / 2); ph = Math.min(ph, pw / 0.62); }
   else { pw = Math.min(availW, 560); ph = Math.min(availH, pw * 1.62); }
   pw = Math.floor(pw); ph = Math.floor(ph);
-  const px = Math.round(pw * (spread ? 0.115 : 0.09)), pt = Math.round(ph * 0.085);
+  const px = Math.round(pw * (spread ? 0.115 : 0.07)), pt = Math.round(ph * 0.085);
   const W = pw - 2 * px, H = ph - 2 * pt;
-  const fs = Math.max(13, Math.min(19, pw / 27)) * scale;
+  const fs = (spread ? Math.max(13, Math.min(19, pw / 27)) : Math.max(15.5, Math.min(19, pw / 23))) * scale;
   P = { pw, ph, px, pt, W, H };
   const r = document.documentElement.style;
   r.setProperty("--pw", pw + "px"); r.setProperty("--ph", ph + "px"); r.setProperty("--px", px + "px");
@@ -581,7 +587,7 @@ const BGV = [
   // 4. карлыгачтар жана кызыл күмбөз
   piece("left:14%;right:14%;bottom:0;opacity:.16", DOME) + piece("right:5%;top:2.5%;width:26%;opacity:.55", BIRDS),
   // 5. терракота, ак оюу жана тоо
-  piece("inset:0;background:linear-gradient(160deg,#e7b48a40,#d98c5a33)") + piece("left:0;top:0;bottom:0;width:8.5%;background:#b85f34;opacity:.9") + piece("left:1.2%;top:6%;width:6%", VORN) + piece("left:0;right:0;bottom:0;opacity:.2", MNT),
+  piece("inset:0;background:linear-gradient(160deg,#e7b48a40,#d98c5a33)") + piece("left:0;top:0;bottom:0;width:5.5%;background:#b85f34;opacity:.9") + piece("left:.9%;top:6%;width:3.7%", VORN) + piece("left:0;right:0;bottom:0;opacity:.2", MNT),
   // 6. чоң розетка (суу белги)
   piece("left:14%;right:14%;top:50%;transform:translateY(-50%);opacity:.1", BIGROS),
   // 7. кара оюу баш жана аяк
