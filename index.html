@@ -89,6 +89,9 @@ input,textarea{font:inherit;color:inherit}
   repeating-linear-gradient(45deg,#f2c23014 0 2px,transparent 2px 14px),
   repeating-linear-gradient(-45deg,#f2c23014 0 2px,transparent 2px 14px)}
 .pg.endpaper::after{content:"";position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border:1px solid #f2c23055;transform:rotate(45deg)}
+.pg-bg{position:absolute;inset:0;background:url(bg.jpg) no-repeat;background-size:cover;pointer-events:none}
+.pg-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#f6f0e3c4,#f6f0e3b0 55%,#f6f0e3c8)}
+.pg.endpaper .pg-bg{display:none}
 .pg-in{position:absolute;left:var(--px);top:var(--pt);width:var(--W);height:var(--H);overflow:hidden}
 .pg-run,.pg-num{position:absolute;left:var(--px);right:var(--px);font-family:"Cormorant Garamond",serif;color:#8b7e68;font-size:calc(var(--fs)*.78);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pg-run{top:calc(var(--pt)*.42)}
@@ -200,7 +203,7 @@ input,textarea{font:inherit;color:inherit}
 #editor{position:fixed;inset:0;z-index:40;background:linear-gradient(#0b0b0aa8,#0b0b0ac8),#0f0f0e url(bg.jpg) 70% 60%/cover no-repeat;display:grid;grid-template-columns:300px 1fr}
 .ed-side{border-right:1px solid #ffffff14;overflow:auto;padding:18px 18px 40px;background:#0e0e0dcc;backdrop-filter:blur(10px)}
 .ed-top,.tools{background:#0e0e0d99;backdrop-filter:blur(8px)}
-.ed-paper{background:#f6f0e3f2!important}
+.ed-paper .pg-bg{z-index:-1}
 .ed-cover{display:flex;gap:14px;align-items:flex-end;margin-bottom:16px}
 .ed-cover img{width:84px;aspect-ratio:736/1041;object-fit:cover;border-radius:3px;box-shadow:0 10px 24px #000a}
 .ed-cover div{display:flex;flex-direction:column;gap:6px}
@@ -228,7 +231,7 @@ input,textarea{font:inherit;color:inherit}
 .pubT{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;margin-left:auto;padding:6px 12px;border-radius:9px;border:1px solid #ffffff1c;cursor:pointer;user-select:none}
 .pubT input{accent-color:#6fd36f;width:16px;height:16px}
 .ed-scroll{flex:1;overflow:auto;padding:34px 18px 120px}
-.ed-paper{max-width:740px;margin:0 auto;background:var(--paper);color:var(--ink);border-radius:4px;padding:60px 70px 90px;min-height:80vh;box-shadow:0 30px 80px -30px #000}
+.ed-paper{position:relative;isolation:isolate;overflow:hidden;max-width:740px;margin:0 auto;background:var(--paper);color:var(--ink);border-radius:4px;padding:60px 70px 90px;min-height:80vh;box-shadow:0 30px 80px -30px #000}
 #chTitle{width:100%;border:0;background:none;outline:none;font-family:"Cormorant Garamond",serif;font-weight:700;font-size:40px;text-align:center;color:var(--ink);margin-bottom:26px}
 #chTitle::placeholder{color:#b7ab95}
 #chBody{outline:none;font-family:Literata,Georgia,serif;font-size:18px;line-height:1.75;min-height:50vh}
@@ -542,11 +545,31 @@ function layout() {
   $("stPg").textContent = total;
 }
 
+/* ар бир беттин фону — боз үй сүрөтүнүн ар кандай көрүнүшү (бет номерине жараша туруктуу "рандом") */
+const BGV = [
+  { p: "50% 62%" },
+  { p: "69% 64%", s: "300%" },
+  { p: "40% 70%", f: "sepia(.65)" },
+  { p: "60% 58%", f: "grayscale(1) contrast(1.1)" },
+  { p: "50% 62%", m: 1 },
+  { p: "65% 60%", s: "190%", f: "sepia(.45) saturate(1.7) hue-rotate(-18deg)" },
+  { p: "50% 8%", s: "160%" },
+  { p: "30% 75%", s: "220%", f: "hue-rotate(55deg) saturate(.75)" },
+  { p: "69% 64%", s: "170%", m: 1, f: "sepia(.3)" },
+  { p: "20% 95%", s: "260%" }
+];
+const hashN = (x) => { let s = String(x), h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0); };
+function bgEl(key) {
+  const v = BGV[hashN("pg" + key) % BGV.length], b = document.createElement("div"); b.className = "pg-bg";
+  b.style.backgroundPosition = v.p; if (v.s) b.style.backgroundSize = v.s; if (v.f) b.style.filter = v.f; if (v.m) b.style.transform = "scaleX(-1)";
+  return b;
+}
 function chapterAt(i) { let k = -1; starts.forEach((s, j) => { if (s <= i) k = j; }); return k; }
 function pageEl(i, side) {
   const p = document.createElement("div"); p.className = "pg " + side;
   if (i < 0) { p.classList.add("endpaper"); return p; }
   if (i >= total) return p;
+  p.append(bgEl(i));
   const inn = document.createElement("div"); inn.className = "pg-in";
   const f = flowTpl.cloneNode(true); f.style.transform = `translateX(${-i * (P.W + G)}px)`;
   inn.append(f); p.append(inn);
@@ -787,6 +810,7 @@ function selectCh(c) {
     $("chTitle").value = c.title || "";
     $("chBody").innerHTML = clean(c.html) || "<p><br></p>";
     $("pubChk").checked = !!c.published;
+    $("edPaper").querySelector(".pg-bg")?.remove(); $("edPaper").prepend(bgEl(c.id));
   }
   renderChList(); countWords();
 }
