@@ -17,15 +17,14 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
-body{background:var(--bg) url(bg.jpg) center 62%/cover no-repeat fixed;color:var(--ui);font-family:Manrope,system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
-body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:linear-gradient(100deg,#0b0b0ad9 0%,#0b0b0a99 45%,#0b0b0a55 100%),linear-gradient(0deg,#0b0b0acc 0%,transparent 40%);transition:background .6s}
-body.reading::after{background:#0b0b0ac4}
+body{--ov:linear-gradient(90deg,rgba(11,11,10,.45) 0%,rgba(11,11,10,.62) 40%,rgba(11,11,10,.86) 54%,rgba(11,11,10,.9) 100%);background:var(--ov) fixed,var(--shy) 0 0/150px repeat fixed,var(--bg);color:var(--ui);font-family:Manrope,system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+body.reading{--ov:radial-gradient(ellipse at 50% 50%,rgba(11,11,10,.72),rgba(11,11,10,.92) 70%)}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.09;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 input,textarea{font:inherit;color:inherit}
 [hidden]{display:none!important}
-@media (min-width:861px){body{background-size:130% auto;background-position:10% 56%}}
+
 
 /* ---------- header ---------- */
 .hdr{position:fixed;top:0;left:0;right:0;height:58px;display:flex;align-items:center;gap:10px;padding:0 18px;z-index:30;
@@ -56,7 +55,7 @@ input,textarea{font:inherit;color:inherit}
   background:repeating-linear-gradient(90deg,#f1ead9 0 1px,#cfc5b0 1px 2px);box-shadow:inset 0 0 12px #0005}
 .b3 .back{position:absolute;inset:0;background:#111;transform:translateZ(-38px);border-radius:5px 2px 2px 5px;box-shadow:-20px 40px 80px #000c}
 @keyframes rise{from{opacity:0;transform:rotateY(-60deg) translateY(40px)}}
-.cinfo{max-width:560px;animation:fade 1s .2s both}
+.cinfo{max-width:560px;text-shadow:0 2px 12px #000;animation:fade 1s .2s both}
 @keyframes fade{from{opacity:0;transform:translateY(16px)}}
 .kick{color:var(--gold);font-size:12px;letter-spacing:.32em;text-transform:uppercase;font-weight:700;display:flex;align-items:center;gap:12px}
 .kick::before{content:"";width:34px;height:1px;background:var(--gold)}
@@ -83,14 +82,11 @@ input,textarea{font:inherit;color:inherit}
 .pg.L{left:0;border-radius:4px 0 0 4px;box-shadow:inset -38px 0 40px -30px #6b5a3c66, -3px 0 0 #e4dccb, -5px 1px 0 #d7cdb8}
 .pg.R{left:var(--pw);border-radius:0 4px 4px 0;box-shadow:inset 38px 0 40px -30px #6b5a3c77, 3px 0 0 #e4dccb, 5px 1px 0 #d7cdb8}
 .pg.S{left:0;border-radius:3px;box-shadow:inset 22px 0 30px -26px #6b5a3c66, 3px 0 0 #e4dccb, 5px 1px 0 #d7cdb8,0 30px 60px -30px #000}
-.pg.endpaper{background:#1a1a18}
-.pg.endpaper::before{opacity:1;background:
-  radial-gradient(circle at 50% 50%,transparent 0 30%,#0000 30%),
-  repeating-linear-gradient(45deg,#f2c23014 0 2px,transparent 2px 14px),
-  repeating-linear-gradient(-45deg,#f2c23014 0 2px,transparent 2px 14px)}
-.pg.endpaper::after{content:"";position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border:1px solid #f2c23055;transform:rotate(45deg)}
-.pg-bg{position:absolute;inset:0;background:url(bg.jpg) no-repeat;background-size:cover;pointer-events:none}
-.pg-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#f6f0e3c4,#f6f0e3b0 55%,#f6f0e3c8)}
+.pg.endpaper{background:#7c1616 var(--shy) 0 0/72px repeat;box-shadow:inset -30px 0 40px -20px #0008}
+.pg-bg{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.pg-bg .dc{position:absolute}
+.pg-bg .dc svg{display:block;width:100%;height:auto}
+.pg-bg .photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#f6f0e3c4,#f6f0e3b0 55%,#f6f0e3c8)}
 .pg.endpaper .pg-bg{display:none}
 .pg-in{position:absolute;left:var(--px);top:var(--pt);width:var(--W);height:var(--H);overflow:hidden}
 .pg-run,.pg-num{position:absolute;left:var(--px);right:var(--px);font-family:"Cormorant Garamond",serif;color:#8b7e68;font-size:calc(var(--fs)*.78);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -200,7 +196,7 @@ input,textarea{font:inherit;color:inherit}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 
 /* ---------- editor ---------- */
-#editor{position:fixed;inset:0;z-index:40;background:linear-gradient(#0b0b0aa8,#0b0b0ac8),#0f0f0e url(bg.jpg) 70% 60%/cover no-repeat;display:grid;grid-template-columns:300px 1fr}
+#editor{position:fixed;inset:0;z-index:40;background:linear-gradient(#0b0b0ab8,#0b0b0ad8),#0f0f0e var(--shy) 0 0/150px repeat;display:grid;grid-template-columns:300px 1fr}
 .ed-side{border-right:1px solid #ffffff14;overflow:auto;padding:18px 18px 40px;background:#0e0e0dcc;backdrop-filter:blur(10px)}
 .ed-top,.tools{background:#0e0e0d99;backdrop-filter:blur(8px)}
 .ed-paper .pg-bg{z-index:-1}
@@ -247,6 +243,7 @@ input,textarea{font:inherit;color:inherit}
 
 @media (max-width:860px){
   body{overflow:auto}
+  body{--ov:linear-gradient(rgba(11,11,10,.5),rgba(11,11,10,.82) 45%,rgba(11,11,10,.9))}
   #vCover{grid-template-columns:1fr;text-align:center;gap:34px;padding:84px 22px 50px}
   .b3{width:min(230px,58vw)}
   .cinfo{margin:0 auto}
@@ -545,23 +542,61 @@ function layout() {
   $("stPg").textContent = total;
 }
 
-/* ар бир беттин фону — боз үй сүрөтүнүн ар кандай көрүнүшү (бет номерине жараша туруктуу "рандом") */
+/* ---------- кыргыз оюулары (өзүбүз тарткан SVG) ---------- */
+const H2 = "M0 0C0-14 10-20 18-18C26-16 26-5 19-4C14-3 12-9 16-10M0 0C0-14-10-20-18-18C-26-16-26-5-19-4C-14-3-12-9-16-10"; // кочкор мүйүз
+const horn = (x, y, r, s) => '<g transform="translate(' + x + ' ' + y + ') rotate(' + r + ') scale(' + s + ')"><path d="' + H2 + '"/></g>';
+const rosette = (x, y, s, a = "") => '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')" ' + a + '>' + [0, 90, 180, 270].map(r => '<path transform="rotate(' + r + ') translate(0 -6)" d="' + H2 + '"/>').join("") + '<circle r="4"/></g>';
+const svgU = (vb, inner) => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + vb + '">' + inner + '</svg>';
+const piece = (css, html = "") => '<div class="dc" style="' + css + '">' + html + '</div>';
+const RED = "#8e1b1b", DARK = "#2a1d17";
+
+// шырдак (кийиз) — сайттын жана форзацтын фону
+const TILE = '<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 60 60"><rect width="60" height="60" fill="#7c1616"/><g fill="none" stroke-linecap="round">' +
+  [[30, 30], [0, 0], [60, 0], [0, 60], [60, 60]].map(([x, y]) => rosette(x, y, .78, 'stroke="#e7d3a1" stroke-width="8"') + rosette(x, y, .78, 'stroke="#1f1a14" stroke-width="5"')).join("") + '</g></svg>';
+document.documentElement.style.setProperty("--shy", 'url("data:image/svg+xml,' + encodeURIComponent(TILE) + '")');
+
+const CORNER = svgU("0 0 100 100", '<g fill="none" stroke="' + RED + '" stroke-width="3" stroke-linecap="round"><path d="M8 72V8h64"/><path d="M15 50V15h35"/>' + horn(72, 8, 90, .45) + horn(8, 72, 180, .45) + rosette(28, 28, .4) + '</g>');
+const tundY = x => Math.sqrt(82 * 82 - x * x).toFixed(1);
+const TUNDUK = svgU("-110 -110 220 220", '<g fill="none" stroke="' + RED + '" stroke-linecap="round"><circle r="88" stroke-width="7"/><circle r="80" stroke-width="2"/>' +
+  Array.from({ length: 36 }, (_, i) => '<path transform="rotate(' + i * 10 + ')" d="M0-93V-108" stroke-width="3"/>').join("") +
+  [-30, 0, 30].map(x => '<path d="M' + x + ' -' + tundY(x) + 'Q' + x * 1.3 + ' 0 ' + x + ' ' + tundY(x) + '" stroke-width="6"/><path d="M-' + tundY(x) + ' ' + x + 'Q0 ' + x * 1.3 + ' ' + tundY(x) + ' ' + x + '" stroke-width="6"/>').join("") + '</g>');
+const DOME = svgU("0 0 200 100", '<path d="M0 100A100 100 0 0 1 200 100Z" fill="' + RED + '"/><g fill="none" stroke="#f6f0e3" stroke-width="5" stroke-linecap="round">' + rosette(100, 62, 1.25) + horn(46, 94, 0, .8) + horn(154, 94, 0, .8) + '<path d="M16 100A84 84 0 0 1 184 100" stroke-width="2.5"/></g>');
+const SWAL = '<path d="M0 0C5 1 9-3 15-9C12-3 11 0 12 2C17 1 22 3 27 7C20 7 15 6 11 7L6 14 6 7C3 6 1 3 0 0Z"/>';
+const BIRDS = svgU("0 0 120 50", '<g fill="' + RED + '">' + [[6, 30, 1], [36, 14, .8], [64, 28, .9], [90, 8, .7], [102, 36, .6]].map(([x, y, s]) => '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')">' + SWAL + '</g>').join("") + '</g>');
+const VORN = svgU("0 0 40 220", '<g fill="none" stroke="#fbf2e2" stroke-width="3.5" stroke-linecap="round"><path d="M20 8V212"/>' + [28, 78, 128, 178].map(y => horn(20, y, 0, .7) + horn(20, y + 24, 180, .55)).join("") + '</g>');
+const MNT = svgU("0 0 200 60", '<path d="M0 60L38 26 56 38 92 6 118 30 146 16 200 46V60Z" fill="#6b3a22"/><path d="M92 6L82 15 90 13 95 18 100 12 106 15Z" fill="#fbf2e2"/>');
+const BIGROS = svgU("-60 -60 120 120", '<g fill="none" stroke="#7a5a2a" stroke-width="4" stroke-linecap="round">' + rosette(0, 0, 2) + '</g>');
+const HEAD = svgU("-100 -22 200 34", '<g fill="none" stroke="' + DARK + '" stroke-width="3" stroke-linecap="round">' + horn(0, 0, 0, .9) + '<path d="M-26-2H-76M26-2H76"/>' + horn(-82, -2, -90, .45) + horn(82, -2, 90, .45) + '<circle cx="0" cy="6" r="2.5" fill="' + DARK + '"/></g>');
+const SUNSET = svgU("0 0 200 80", '<circle cx="150" cy="32" r="13" fill="#e2893b"/><path d="M0 80V52C30 40 55 46 80 50S140 36 200 48V80Z" fill="#d9874a"/><path d="M0 80V64C40 56 70 62 110 60S170 54 200 62V80Z" fill="#a8532c"/><path d="M52 58a7 6 0 0 1 14 0v4H52Z" fill="#f6f0e3"/>');
+const SMALLROS = svgU("-30 -30 60 60", '<g fill="none" stroke="' + RED + '" stroke-width="3" stroke-linecap="round">' + rosette(0, 0, 1) + '</g>');
+
+const corner = s => piece("width:17%;" + s, CORNER);
 const BGV = [
-  { p: "50% 62%" },
-  { p: "69% 64%", s: "300%" },
-  { p: "40% 70%", f: "sepia(.65)" },
-  { p: "60% 58%", f: "grayscale(1) contrast(1.1)" },
-  { p: "50% 62%", m: 1 },
-  { p: "65% 60%", s: "190%", f: "sepia(.45) saturate(1.7) hue-rotate(-18deg)" },
-  { p: "50% 8%", s: "160%" },
-  { p: "30% 75%", s: "220%", f: "hue-rotate(55deg) saturate(.75)" },
-  { p: "69% 64%", s: "170%", m: 1, f: "sepia(.3)" },
-  { p: "20% 95%", s: "260%" }
+  // 1. бурчтардагы кызыл оюу
+  corner("left:1.5%;top:1.2%") + corner("right:1.5%;top:1.2%;transform:scaleX(-1)") + corner("left:1.5%;bottom:1.2%;transform:scaleY(-1)") + corner("right:1.5%;bottom:1.2%;transform:scale(-1)"),
+  // 2. шырдак тилкелер
+  piece("left:0;right:0;top:0;height:13px;background:var(--shy) 0 0/26px;border-bottom:2px solid #b8914a") + piece("left:0;right:0;bottom:0;height:13px;background:var(--shy) 0 0/26px;border-top:2px solid #b8914a"),
+  // 3. түндүк
+  piece("left:10%;right:10%;top:50%;transform:translateY(-50%);opacity:.12", TUNDUK),
+  // 4. карлыгачтар жана кызыл күмбөз
+  piece("left:14%;right:14%;bottom:0;opacity:.16", DOME) + piece("right:5%;top:2.5%;width:26%;opacity:.55", BIRDS),
+  // 5. терракота, ак оюу жана тоо
+  piece("inset:0;background:linear-gradient(160deg,#e7b48a40,#d98c5a33)") + piece("left:0;top:0;bottom:0;width:8.5%;background:#b85f34;opacity:.9") + piece("left:1.2%;top:6%;width:6%", VORN) + piece("left:0;right:0;bottom:0;opacity:.2", MNT),
+  // 6. чоң розетка (суу белги)
+  piece("left:14%;right:14%;top:50%;transform:translateY(-50%);opacity:.1", BIGROS),
+  // 7. кара оюу баш жана аяк
+  piece("left:30%;right:30%;top:1.4%;opacity:.8", HEAD) + piece("left:30%;right:30%;bottom:1.4%;opacity:.8;transform:scaleY(-1)", HEAD),
+  // 8. боз үй (сүрөт)
+  '<div class="dc photo" style="inset:0;background:url(bg.jpg) 69% 64%/170% no-repeat"></div>',
+  // 9. күн батыш, тоолор
+  piece("left:0;right:0;bottom:0;opacity:.3", SUNSET),
+  // 10. кичине розеткалар
+  piece("left:45%;width:10%;top:1.6%;opacity:.85", SMALLROS) + piece("left:45%;width:10%;bottom:1.6%;opacity:.85", SMALLROS)
 ];
 const hashN = (x) => { let s = String(x), h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0); };
 function bgEl(key) {
-  const v = BGV[hashN("pg" + key) % BGV.length], b = document.createElement("div"); b.className = "pg-bg";
-  b.style.backgroundPosition = v.p; if (v.s) b.style.backgroundSize = v.s; if (v.f) b.style.filter = v.f; if (v.m) b.style.transform = "scaleX(-1)";
+  const b = document.createElement("div"); b.className = "pg-bg";
+  b.innerHTML = BGV[hashN("pg" + key) % BGV.length];
   return b;
 }
 function chapterAt(i) { let k = -1; starts.forEach((s, j) => { if (s <= i) k = j; }); return k; }
