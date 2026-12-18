@@ -709,7 +709,7 @@ function msg(id, t, ok) { const m = $(id); m.textContent = t; m.classList.toggle
 $("aForm").onsubmit = async e => {
   e.preventDefault(); const b = $("aSubmit"); b.disabled = true; msg("aMsg", "");
   try {
-    if (regMode) { const c = await createUserWithEmailAndPassword(auth, $("aEmail").value.trim(), $("aPass").value); await sendEmailVerification(c.user); }
+    if (regMode) { await createUserWithEmailAndPassword(auth, $("aEmail").value.trim(), $("aPass").value); }
     else await signInWithEmailAndPassword(auth, $("aEmail").value.trim(), $("aPass").value);
   } catch (err) { msg("aMsg", errText(err)); }
   b.disabled = false;
@@ -743,8 +743,8 @@ function renderAcc() {
   $("aWho").textContent = name;
   $("aRole").textContent = isOwner ? "Китептин автору — жаза аласыз" : "Окурман";
   const verified = user.emailVerified;
-  $("aVerify").hidden = verified;
-  $("aClaim").hidden = !(verified && loaded && !meta);
+  $("aVerify").hidden = true;
+  $("aClaim").hidden = !(loaded && !meta);
   $("aWrite").hidden = !isOwner;
 }
 loadAll().then(() => { fillCover(); if (!$("vRead").hidden) relayout(); });

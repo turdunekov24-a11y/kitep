@@ -26,7 +26,6 @@ service cloud.firestore {
       allow read: if true;
       // first verified user claims authorship; afterwards nobody else can
       allow create: if request.auth != null
-                    && request.auth.token.email_verified == true
                     && request.resource.data.ownerUid == request.auth.uid;
       allow update: if request.auth != null
                     && resource.data.ownerUid == request.auth.uid
