@@ -72,7 +72,7 @@ input,textarea{font:inherit;color:inherit}
 
 /* ---------- reader ---------- */
 #vRead{display:flex;align-items:center;justify-content:center;padding:58px 0 74px}
-.book{position:relative;perspective:2400px;transform-style:preserve-3d;transition:width .3s}
+.book{cursor:pointer;-webkit-tap-highlight-color:transparent;position:relative;perspective:2400px;transform-style:preserve-3d;transition:width .3s}
 .book::after{content:"";position:absolute;left:3%;right:3%;bottom:-26px;height:40px;background:radial-gradient(closest-side,#000d,transparent);z-index:-1}
 .book.spread::before{content:"";position:absolute;inset:-7px -9px -9px -9px;border-radius:6px;background:#1b1712;
   box-shadow:0 1px 0 #ffffff12 inset,0 40px 80px -30px #000;z-index:-1}
@@ -123,8 +123,11 @@ input,textarea{font:inherit;color:inherit}
 .ch-head{padding-top:calc(var(--H)*.13);text-align:center;margin-bottom:1.6em}
 .ch-no{font-family:"Cormorant Garamond",serif;font-size:.95em;letter-spacing:.35em;text-transform:uppercase;color:#9a8664}
 .ch-head h1{font-family:"Cormorant Garamond",serif;font-weight:700;font-size:2.05em;line-height:1.05;margin:.35em 0 .25em;hyphens:none;text-align:center}
-.ch-body>p:first-of-type{text-indent:0}
-.ch-body>p:first-of-type:not(.c)::first-letter{float:left;font-family:"Cormorant Garamond",serif;font-weight:700;font-size:3.6em;line-height:.8;padding:.06em .08em 0 0;color:#8a6a1c}
+.pgflow{height:auto!important;column-count:auto!important;display:flow-root}
+.flow p.cont{text-indent:0}
+.flow .brk{text-align-last:justify}
+.ch-body:not(.cont)>p:first-of-type{text-indent:0}
+.ch-body:not(.cont)>p:first-of-type:not(.c):not(.cont)::first-letter{float:left;font-family:"Cormorant Garamond",serif;font-weight:700;font-size:3.6em;line-height:.8;padding:.06em .08em 0 0;color:#8a6a1c}
 .fin{break-before:column;padding-top:calc(var(--H)*.36);text-align:center;font-family:"Cormorant Garamond",serif;font-size:1.6em;letter-spacing:.3em;text-transform:uppercase;color:#6d6252}
 
 /* page flip */
@@ -266,6 +269,7 @@ input,textarea{font:inherit;color:inherit}
   .bar{gap:8px}
   #pgLbl{min-width:64px}
   .flow{text-align:left;hyphens:manual}
+  .flow .brk{text-align-last:auto}
   .bar{gap:6px;padding:0 10px 6px}.prog{min-width:0;gap:8px}.prog input{min-width:0;width:100%}#pgLbl{min-width:52px}
 }
 </style>
@@ -499,7 +503,7 @@ function fillCover() {
 }
 
 /* ---------- барактоо ---------- */
-let spread = true, total = 1, cur = 0, starts = [], dedPage = -1, flowTpl = null, busy = false;
+let spread = true, total = 1, cur = 0, starts = [], dedPage = -1, pages = [], busy = false;
 let P = {}, scale = +localStorage.getItem("kitep-fs") || 1;
 const G = 48;
 
@@ -533,14 +537,7 @@ function layout() {
   r.setProperty("--pt", pt + "px"); r.setProperty("--W", W + "px"); r.setProperty("--H", H + "px");
   r.setProperty("--G", G + "px"); r.setProperty("--fs", fs.toFixed(2) + "px");
 
-  const m = $("measure");
-  m.innerHTML = `<div class="flow" lang="ru">${flowHTML()}</div>`;
-  const f = m.firstChild, fl = f.getBoundingClientRect().left, step = W + G;
-  const colOf = el => Math.max(0, Math.floor((el.getBoundingClientRect().left - fl + 2) / step));
-  total = colOf(f.querySelector(".endmark")) + 1;
-  starts = [...f.querySelectorAll(".ch")].map(colOf);
-  dedPage = meta?.dedication ? colOf(f.querySelector(".ded")) : -1;
-  flowTpl = f.cloneNode(true);
+  paginate(H);
   const book = $("book");
   book.classList.toggle("spread", spread);
   book.style.width = (spread ? 2 * pw : pw) + "px"; book.style.height = ph + "px";
@@ -605,6 +602,84 @@ function bgEl(key) {
   b.innerHTML = BGV[hashN("pg" + key) % BGV.length];
   return b;
 }
+/* ---------- барактарга бөлүү ---------- */
+function walkText(n, fn) { for (const c of [...n.childNodes]) { if (c.nodeType === 3) fn(c); else if (c.nodeType === 1) walkText(c, fn); } }
+function wordCount(el) { let n = 0; walkText(el, t => { n += (t.data.match(/\S+/g) || []).length; }); return n; }
+function sliceWords(el, a, b) {
+  const c = el.cloneNode(true); let idx = 0; const texts = []; walkText(c, t => texts.push(t));
+  for (const t of texts) {
+    let out = "";
+    for (const part of t.data.split(/(\s+)/)) {
+      if (!part) continue;
+      if (/^\s+$/.test(part)) { if (idx > a && idx < b) out += part; continue; }
+      if (idx >= a && idx < b) out += part;
+      idx++;
+    }
+    t.data = out;
+  }
+  return c;
+}
+function paginate(H) {
+  const m = $("measure");
+  m.innerHTML = "";
+  const pg = document.createElement("div"); pg.className = "flow pgflow"; pg.lang = "ru"; m.append(pg);
+  const src = document.createElement("div"); src.innerHTML = flowHTML();
+  pages = []; starts = []; dedPage = -1;
+  let box = pg;
+  const fits = () => pg.offsetHeight <= H + 1;
+  const hasContent = () => pg.textContent.trim().length > 0 || pg.querySelector("hr,.ch-head,.tp,.fin");
+  const flush = () => { if (pg.childNodes.length) { pages.push(pg.innerHTML); pg.innerHTML = ""; } box = pg; };
+  const wrap = (cls) => { const w = document.createElement("div"); w.className = cls; pg.append(w); box = w; return w; };
+  const SPLIT = /^(P|BLOCKQUOTE|LI|DIV)$/;
+  function place(el, contCls) {
+    box.append(el);
+    if (fits()) return;
+    el.remove();
+    const N = SPLIT.test(el.tagName) ? wordCount(el) : 0;
+    if (N > 1) {
+      let lo = 0, hi = N - 1;
+      while (lo < hi) {
+        const mid = Math.ceil((lo + hi) / 2), part = sliceWords(el, 0, mid);
+        box.append(part); const ok = fits(); part.remove();
+        if (ok) lo = mid; else hi = mid - 1;
+      }
+      if (lo > 0) {
+        const first = sliceWords(el, 0, lo); first.classList.add("brk"); box.append(first);
+        flush(); wrap(contCls);
+        const rest = sliceWords(el, lo, N); rest.classList.add("cont");
+        return place(rest, contCls);
+      }
+    }
+    if (!hasContent()) { box.append(el); flush(); wrap(contCls); return; } // too big even alone
+    flush(); wrap(contCls);
+    box.append(el);
+    if (!fits()) { flush(); wrap(contCls); }
+  }
+  for (const sec of [...src.children]) {
+    flush();
+    if (sec.classList.contains("tp") || sec.classList.contains("fin")) { pg.append(sec); flush(); continue; }
+    if (sec.classList.contains("ded")) {
+      dedPage = pages.length;
+      wrap("ded");
+      for (const b of [...sec.children]) place(b, "ded");
+      continue;
+    }
+    if (sec.classList.contains("ch")) {
+      starts.push(pages.length);
+      const head = sec.querySelector(".ch-head"), body = sec.querySelector(".ch-body");
+      pg.append(head);
+      wrap("ch-body");
+      for (const n of [...body.childNodes]) { if (n.nodeType === 3 && n.data.trim()) { const p = document.createElement("p"); p.textContent = n.data; n.replaceWith(p); } }
+      for (const b of [...body.children]) place(b, "ch-body cont");
+      continue;
+    }
+    pg.append(sec);
+  }
+  flush();
+  if (!pages.length) pages.push("");
+  total = pages.length;
+}
+
 function chapterAt(i) { let k = -1; starts.forEach((s, j) => { if (s <= i) k = j; }); return k; }
 function pageEl(i, side) {
   const p = document.createElement("div"); p.className = "pg " + side;
@@ -612,7 +687,7 @@ function pageEl(i, side) {
   if (i >= total) return p;
   p.append(bgEl(i));
   const inn = document.createElement("div"); inn.className = "pg-in";
-  const f = flowTpl.cloneNode(true); f.style.transform = `translateX(${-i * (P.W + G)}px)`;
+  const f = document.createElement("div"); f.className = "flow pgflow"; f.lang = "ru"; f.innerHTML = pages[i];
   inn.append(f); p.append(inn);
   const special = i === 0 || i === dedPage || i === total - 1;
   if (!special) {
@@ -949,7 +1024,11 @@ $("coverReset").onclick = async () => {
 };
 
 /* шрифттер жүктөлгөндө барактарды кайра эсептөө */
-document.fonts?.ready.then(() => { if (!$("vRead").hidden) relayout(); });
+if (document.fonts) {
+  Promise.all(["400 16px Literata", "italic 400 16px Literata", "600 16px Literata", "700 20px \"Cormorant Garamond\"", "600 20px \"Cormorant Garamond\""].map(f => document.fonts.load(f).catch(() => {})))
+    .then(() => { if (!$("vRead").hidden) relayout(); });
+  let ft; document.fonts.addEventListener("loadingdone", () => { clearTimeout(ft); ft = setTimeout(() => { if (!$("vRead").hidden && !busy) relayout(); }, 120); });
+}
 </script>
 </body>
 </html>
